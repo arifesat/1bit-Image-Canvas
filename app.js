@@ -22,6 +22,7 @@
   let height = 16;
   let data = [];
   let isDrawing = false;
+  let modifiedThisStroke = new Set();
 
   function initData() {
     data = [];
@@ -48,9 +49,9 @@
   }
 
   function draw() {
-    ctx.fillStyle = '#fff';
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
     ctx.fillStyle = '#000';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = '#fff';
     for (let y = 0; y < height; y++) {
       for (let x = 0; x < width; x++) {
         if (data[y][x]) {
@@ -58,7 +59,7 @@
         }
       }
     }
-    ctx.strokeStyle = '#ccc';
+    ctx.strokeStyle = '#333';
     ctx.lineWidth = 1;
     for (let i = 0; i <= width; i++) {
       ctx.beginPath();
@@ -91,26 +92,33 @@
     }
   }
 
-  function togglePixel(x, y) {
-    if (x >= 0 && x < width && y >= 0 && y < height) {
-      data[y][x] = data[y][x] ? 0 : 1;
-      draw();
-      updateOutput();
-    }
+  function pixelKey(x, y) {
+    return y * width + x;
+  }
+
+  function togglePixel(x, y, forceAllow) {
+    if (x < 0 || x >= width || y < 0 || y >= height) return;
+    const key = pixelKey(x, y);
+    if (!forceAllow && modifiedThisStroke.has(key)) return;
+    modifiedThisStroke.add(key);
+    data[y][x] = data[y][x] ? 0 : 1;
+    draw();
+    updateOutput();
   }
 
   function handlePointerDown(e) {
     e.preventDefault();
     const { x, y } = getGridCoords(e);
     isDrawing = true;
-    togglePixel(x, y);
+    modifiedThisStroke.clear();
+    togglePixel(x, y, true);
   }
 
   function handlePointerMove(e) {
     if (!isDrawing) return;
     e.preventDefault();
     const { x, y } = getGridCoords(e);
-    togglePixel(x, y);
+    togglePixel(x, y, false);
   }
 
   function handlePointerUp(e) {
