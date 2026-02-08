@@ -9,59 +9,75 @@
 <body>
   <div class="app">
     <header>
-      <h1>1-Bit Image Canvas Editor</h1>
+      <div class="header-row">
+        <h1 data-i18n="appTitle">1-Bit Image Canvas Editor</h1>
+        <div class="lang-select-wrap">
+          <label for="langSelect" class="lang-label" data-i18n="language">Language</label>
+          <select id="langSelect" aria-label="Language">
+            <option value="en">English</option>
+            <option value="tr">Türkçe</option>
+          </select>
+        </div>
+      </div>
     </header>
 
     <main>
       <aside class="controls">
         <section class="panel">
-          <h2>Boyut</h2>
+          <h2 data-i18n="size">Size</h2>
           <div class="input-row">
-            <label for="inputWidth">Genişlik</label>
+            <label for="inputWidth" data-i18n="width">Width</label>
             <input type="number" id="inputWidth" min="1" max="256" value="16">
           </div>
           <div class="input-row">
-            <label for="inputHeight">Yükseklik</label>
+            <label for="inputHeight" data-i18n="height">Height</label>
             <input type="number" id="inputHeight" min="1" max="256" value="16">
           </div>
-          <button id="btnApply" type="button">Uygula</button>
+          <button id="btnApply" type="button" data-i18n="apply">Apply</button>
         </section>
 
         <section class="panel">
-          <h2>Araçlar</h2>
-          <button id="btnInvert" type="button">Invert</button>
-          <button id="btnClear" type="button">Temizle</button>
+          <h2 data-i18n="tools">Tools</h2>
+          <button id="btnInvert" type="button" data-i18n="invert">Invert</button>
+          <button id="btnClear" type="button" data-i18n="clear">Clear</button>
         </section>
 
         <section class="panel">
-          <h2>Decode (Hex → Canvas)</h2>
+          <h2 data-i18n="decodeTitle">Decode (Hex → Canvas)</h2>
           <textarea id="inputHex" placeholder="0x00, 0x01, 0xFE, ..." rows="4"></textarea>
           <div class="input-row">
-            <label for="decodeWidth">Genişlik</label>
+            <label for="decodeWidth" data-i18n="width">Width</label>
             <input type="number" id="decodeWidth" min="1" max="256" value="16">
           </div>
           <div class="input-row">
-            <label for="decodeHeight">Yükseklik</label>
+            <label for="decodeHeight" data-i18n="height">Height</label>
             <input type="number" id="decodeHeight" min="1" max="256" value="16">
           </div>
-          <button id="btnDecode" type="button">Yükle</button>
+          <button id="btnDecode" type="button" data-i18n="load">Load</button>
         </section>
       </aside>
 
-      <section class="canvas-area">
-        <canvas id="canvas"></canvas>
+      <section class="canvas-section">
+        <div class="canvas-with-labels">
+          <div class="labels-corner"></div>
+          <div class="col-labels" id="colLabels"></div>
+          <div class="row-labels" id="rowLabels"></div>
+          <div class="canvas-area">
+            <canvas id="canvas"></canvas>
+          </div>
+        </div>
       </section>
 
       <aside class="output">
         <section class="panel">
-          <h2>Hex Çıktı</h2>
+          <h2 data-i18n="hexOutput">Hex Output</h2>
           <textarea id="outputHex" readonly rows="8"></textarea>
-          <button id="btnCopyHex" type="button">Kopyala</button>
+          <button id="btnCopyHex" type="button" data-i18n="copy">Copy</button>
         </section>
         <section class="panel">
-          <h2>Binary Çıktı</h2>
+          <h2 data-i18n="binaryOutput">Binary Output</h2>
           <textarea id="outputBinary" readonly rows="8"></textarea>
-          <button id="btnCopyBinary" type="button">Kopyala</button>
+          <button id="btnCopyBinary" type="button" data-i18n="copy">Copy</button>
         </section>
       </aside>
     </main>

@@ -1,9 +1,55 @@
 (function () {
   const PIXEL_SIZE = 20;
   const MAX_SIZE = 256;
+  const LANG_STORAGE = '1bit-canvas-lang';
+
+  const translations = {
+    en: {
+      pageTitle: '1-Bit Image Canvas Editor',
+      appTitle: '1-Bit Image Canvas Editor',
+      language: 'Language',
+      size: 'Size',
+      width: 'Width',
+      height: 'Height',
+      apply: 'Apply',
+      tools: 'Tools',
+      invert: 'Invert',
+      clear: 'Clear',
+      decodeTitle: 'Decode (Hex → Canvas)',
+      load: 'Load',
+      hexOutput: 'Hex Output',
+      binaryOutput: 'Binary Output',
+      copy: 'Copy',
+      copied: 'Copied!',
+      enterHexData: 'Enter hex data.',
+      byteCountMismatch: 'Byte count mismatch. Expected: {n} bytes.'
+    },
+    tr: {
+      pageTitle: '1-Bit Görsel Tuval Düzenleyici',
+      appTitle: '1-Bit Görsel Tuval Düzenleyici',
+      language: 'Dil',
+      size: 'Boyut',
+      width: 'Genişlik',
+      height: 'Yükseklik',
+      apply: 'Uygula',
+      tools: 'Araçlar',
+      invert: 'Tersle',
+      clear: 'Temizle',
+      decodeTitle: 'Decode (Hex → Canvas)',
+      load: 'Yükle',
+      hexOutput: 'Hex Çıktı',
+      binaryOutput: 'Binary Çıktı',
+      copy: 'Kopyala',
+      copied: 'Kopyalandı!',
+      enterHexData: 'Hex verisi girin.',
+      byteCountMismatch: 'Byte sayısı uyuşmuyor. Beklenen: {n} byte.'
+    }
+  };
 
   const canvas = document.getElementById('canvas');
   const ctx = canvas.getContext('2d');
+  const colLabels = document.getElementById('colLabels');
+  const rowLabels = document.getElementById('rowLabels');
   const inputWidth = document.getElementById('inputWidth');
   const inputHeight = document.getElementById('inputHeight');
   const btnApply = document.getElementById('btnApply');
@@ -23,6 +69,23 @@
   let data = [];
   let isDrawing = false;
   let modifiedThisStroke = new Set();
+  let currentLang = (localStorage.getItem(LANG_STORAGE) || 'en').replace(/^tr$/i, 'tr') === 'tr' ? 'tr' : 'en';
+
+  function t(key, subs) {
+    const str = translations[currentLang][key] || translations.en[key] || key;
+    if (subs && typeof subs.n !== 'undefined') return str.replace('{n}', subs.n);
+    return str;
+  }
+
+  function applyLanguage() {
+    document.documentElement.lang = currentLang === 'tr' ? 'tr' : 'en';
+    document.title = t('pageTitle');
+    document.querySelectorAll('[data-i18n]').forEach(function (el) {
+      const key = el.getAttribute('data-i18n');
+      if (translations[currentLang][key] !== undefined) el.textContent = translations[currentLang][key];
+    });
+    document.getElementById('langSelect').value = currentLang;
+  }
 
   function initData() {
     data = [];
@@ -31,6 +94,23 @@
       for (let x = 0; x < width; x++) {
         data[y][x] = 0;
       }
+    }
+  }
+
+  function updateLabels() {
+    document.documentElement.style.setProperty('--pixel-size', PIXEL_SIZE + 'px');
+    document.documentElement.style.setProperty('--label-width', (String(height - 1).length * 7 + 10) + 'px');
+    colLabels.innerHTML = '';
+    for (let x = 0; x < width; x++) {
+      const span = document.createElement('span');
+      span.textContent = x;
+      colLabels.appendChild(span);
+    }
+    rowLabels.innerHTML = '';
+    for (let y = 0; y < height; y++) {
+      const span = document.createElement('span');
+      span.textContent = y;
+      rowLabels.appendChild(span);
     }
   }
 
@@ -44,6 +124,7 @@
     initData();
     canvas.width = width * PIXEL_SIZE;
     canvas.height = height * PIXEL_SIZE;
+    updateLabels();
     draw();
     updateOutput();
   }
@@ -209,6 +290,7 @@
     data = newData;
     canvas.width = width * PIXEL_SIZE;
     canvas.height = height * PIXEL_SIZE;
+    updateLabels();
     draw();
     updateOutput();
     return true;
@@ -219,12 +301,12 @@
     const h = Math.min(Math.max(1, parseInt(decodeHeight.value, 10) || 16), MAX_SIZE);
     const hexStr = inputHex.value.trim();
     if (!hexStr) {
-      alert('Hex verisi girin.');
+      alert(t('enterHexData'));
       return;
     }
     if (!decodeHex(hexStr, w, h)) {
       const expected = Math.ceil(w / 8) * h;
-      alert('Byte sayısı uyuşmuyor. Beklenen: ' + expected + ' byte.');
+      alert(t('byteCountMismatch', { n: expected }));
     }
   }
 
@@ -232,19 +314,24 @@
     const el = document.getElementById(textareaId);
     const text = el.value;
     if (!text) return;
-    const origText = btn.textContent;
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(text).then(() => {
-        btn.textContent = 'Kopyalandı!';
-        setTimeout(() => { btn.textContent = origText; }, 1200);
+        btn.textContent = t('copied');
+        setTimeout(() => { btn.textContent = t('copy'); }, 1200);
       });
     } else {
       el.select();
       document.execCommand('copy');
-      btn.textContent = 'Kopyalandı!';
-      setTimeout(() => { btn.textContent = origText; }, 1200);
+      btn.textContent = t('copied');
+      setTimeout(() => { btn.textContent = t('copy'); }, 1200);
     }
   }
+
+  document.getElementById('langSelect').addEventListener('change', function () {
+    currentLang = this.value === 'tr' ? 'tr' : 'en';
+    localStorage.setItem(LANG_STORAGE, currentLang);
+    applyLanguage();
+  });
 
   btnApply.addEventListener('click', resizeCanvas);
   btnInvert.addEventListener('click', invert);
@@ -261,5 +348,6 @@
   canvas.addEventListener('touchmove', handlePointerMove, { passive: false });
   canvas.addEventListener('touchend', handlePointerUp, { passive: false });
 
+  applyLanguage();
   resizeCanvas();
 })();
